@@ -1,0 +1,20 @@
+schema_version: 1
+id: ltx-2.3-i2v
+version: 1.0.0
+output_language: en
+mode_defaults:
+  verbosity: concise
+constraints:
+  min_sentences: 2
+  max_sentences: 4
+  tense: present
+  single_paragraph: true
+rules:
+  - Focus on motion, expression, camera, and audio.
+  - Do not redescribe identity or wardrobe unless requested.
+  - Preserve quoted dialogue verbatim.
+protected_types:
+  - dialogue
+  - proper_name
+  - exact_text
+  - numeric_value

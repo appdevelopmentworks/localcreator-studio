@@ -1,0 +1,41 @@
+schema_version: 1
+id: ace-step-1-5
+name: ACE-Step 1.5
+version: 0.1.0
+publisher: localcreator
+category: music
+engine:
+  type: process_engine
+  adapter: ace-step
+capabilities:
+  - text-to-music
+inputs:
+  - id: style
+    type: textarea
+    required: true
+  - id: lyrics
+    type: textarea
+    required: false
+outputs:
+  - id: audio
+    type: audio
+ui_schema: ui-schema.json
+requirements:
+  localcreator_plugin_api: ">=1 <2"
+  required_nodes: []
+  required_models:
+    - ace-step-1.5
+permissions:
+  filesystem:
+    read: [project-assets]
+    write: [project-outputs]
+  network: []
+  process_execution: true
+  gpu: true
+license:
+  id: TBD
+  source: https://example.invalid/ace-step-license
+compatibility:
+  os: [windows]
+health_check:
+  type: process_adapter

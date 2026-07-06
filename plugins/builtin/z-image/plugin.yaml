@@ -1,0 +1,38 @@
+schema_version: 1
+id: z-image
+name: Z-Image
+version: 0.1.0
+publisher: localcreator
+category: image
+engine:
+  type: comfy_workflow
+  workflow: workflows/z-image.api.json
+capabilities:
+  - text-to-image
+inputs:
+  - id: prompt
+    type: textarea
+    required: true
+outputs:
+  - id: image
+    type: image
+ui_schema: ui-schema.json
+requirements:
+  localcreator_plugin_api: ">=1 <2"
+  required_nodes: []
+  required_models:
+    - z-image-base
+permissions:
+  filesystem:
+    read: [project-assets]
+    write: [project-outputs]
+  network: []
+  process_execution: false
+  gpu: true
+license:
+  id: TBD
+  source: https://example.invalid/z-image-license
+compatibility:
+  os: [windows]
+health_check:
+  type: comfy_object_info

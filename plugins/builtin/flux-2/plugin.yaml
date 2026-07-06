@@ -1,0 +1,42 @@
+schema_version: 1
+id: flux-2
+name: FLUX.2
+version: 0.1.0
+publisher: localcreator
+category: image
+engine:
+  type: comfy_workflow
+  workflow: workflows/flux-2.api.json
+capabilities:
+  - text-to-image
+  - reference-image
+inputs:
+  - id: prompt
+    type: textarea
+    required: true
+  - id: reference_image
+    type: image
+    required: false
+outputs:
+  - id: image
+    type: image
+ui_schema: ui-schema.json
+requirements:
+  localcreator_plugin_api: ">=1 <2"
+  required_nodes: []
+  required_models:
+    - flux-2-dev
+permissions:
+  filesystem:
+    read: [project-assets]
+    write: [project-outputs]
+  network: []
+  process_execution: false
+  gpu: true
+license:
+  id: TBD
+  source: https://example.invalid/flux-2-license
+compatibility:
+  os: [windows]
+health_check:
+  type: comfy_object_info

@@ -1,0 +1,42 @@
+schema_version: 1
+id: ltx-2-3-i2v
+name: LTX-2.3 I2V
+version: 0.1.0
+publisher: localcreator
+category: video
+engine:
+  type: comfy_workflow
+  workflow: workflows/ltx-2-3-i2v.api.json
+capabilities:
+  - image-to-video
+inputs:
+  - id: source_image
+    type: image
+    required: true
+  - id: prompt
+    type: textarea
+    required: true
+outputs:
+  - id: video
+    type: video
+ui_schema: ui-schema.json
+requirements:
+  localcreator_plugin_api: ">=1 <2"
+  required_nodes:
+    - ComfyUI-LTXVideo
+  required_models:
+    - ltx-2.3-video
+permissions:
+  filesystem:
+    read: [project-assets]
+    write: [project-outputs]
+  network: []
+  process_execution: false
+  gpu: true
+license:
+  id: TBD
+  source: https://example.invalid/ltx-license
+compatibility:
+  os: [windows]
+health_check:
+  type: comfy_object_info

@@ -1,0 +1,41 @@
+schema_version: 1
+id: image-upscale
+name: Image Upscale
+version: 0.1.0
+publisher: localcreator
+category: utility
+engine:
+  type: comfy_workflow
+  workflow: workflows/image-upscale.api.json
+capabilities:
+  - faithful-upscale
+inputs:
+  - id: source_image
+    type: image
+    required: true
+  - id: scale
+    type: select
+    required: true
+outputs:
+  - id: image
+    type: image
+ui_schema: ui-schema.json
+requirements:
+  localcreator_plugin_api: ">=1 <2"
+  required_nodes: []
+  required_models:
+    - upscale-model
+permissions:
+  filesystem:
+    read: [project-assets]
+    write: [project-outputs]
+  network: []
+  process_execution: false
+  gpu: true
+license:
+  id: TBD
+  source: https://example.invalid/upscale-license
+compatibility:
+  os: [windows]
+health_check:
+  type: comfy_object_info

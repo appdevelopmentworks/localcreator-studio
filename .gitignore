@@ -1,0 +1,16 @@
+node_modules/
+dist/
+target/
+**/dist/
+**/target/
+.turbo/
+.vite/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+*.sqlite
+*.sqlite3
+*.db
+apps/desktop/src-tauri/gen/

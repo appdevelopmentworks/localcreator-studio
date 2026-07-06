@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://localcreator.example/schemas/config.schema.json",
+  "title": "LocalCreator Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "language",
+    "appearance",
+    "prompt_enhancer",
+    "engine_profiles",
+    "comfy_ui",
+    "ui"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "language": {
+      "enum": ["ja", "en"]
+    },
+    "appearance": {
+      "enum": ["system", "light", "dark"]
+    },
+    "prompt_enhancer": {
+      "type": "object",
+      "required": ["enabled", "provider", "mode"],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "provider": {
+          "enum": ["openrouter", "groq"]
+        },
+        "model": {
+          "type": ["string", "null"]
+        },
+        "mode": {
+          "enum": ["off", "translate", "enhance", "strict_preserve"]
+        },
+        "secret_present": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "engine_profiles": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "comfy_ui": {
+      "type": "object",
+      "required": [
+        "root_path",
+        "server_url",
+        "input_path",
+        "output_path",
+        "auto_start"
+      ],
+      "properties": {
+        "root_path": {
+          "type": "string"
+        },
+        "server_url": {
+          "type": "string",
+          "default": "http://127.0.0.1:8188"
+        },
+        "input_path": {
+          "type": "string"
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "auto_start": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ui": {
+      "type": "object",
+      "required": ["active_view"],
+      "properties": {
+        "active_view": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

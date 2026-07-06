@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://localcreator.example/schemas/prompt-enhancement.schema.json",
+  "title": "Prompt Enhancement Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "detected_language",
+    "faithful_translation",
+    "enhanced_prompt",
+    "preserved_literals",
+    "warnings",
+    "profile_id",
+    "profile_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "detected_language": {
+      "type": "string"
+    },
+    "faithful_translation": {
+      "type": "string"
+    },
+    "enhanced_prompt": {
+      "type": "string"
+    },
+    "negative_prompt": {
+      "type": "string"
+    },
+    "preserved_literals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "profile_id": {
+      "type": "string"
+    },
+    "profile_version": {
+      "type": "string"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

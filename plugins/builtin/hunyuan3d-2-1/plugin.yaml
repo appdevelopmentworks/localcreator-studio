@@ -1,0 +1,38 @@
+schema_version: 1
+id: hunyuan3d-2-1
+name: Hunyuan3D 2.1
+version: 0.1.0
+publisher: localcreator
+category: 3d
+engine:
+  type: process_engine
+  adapter: hunyuan3d
+capabilities:
+  - image-to-mesh
+inputs:
+  - id: source_image
+    type: image
+    required: true
+outputs:
+  - id: glb
+    type: model3d
+ui_schema: ui-schema.json
+requirements:
+  localcreator_plugin_api: ">=1 <2"
+  required_nodes: []
+  required_models:
+    - hunyuan3d-2.1
+permissions:
+  filesystem:
+    read: [project-assets]
+    write: [project-outputs]
+  network: []
+  process_execution: true
+  gpu: true
+license:
+  id: TBD
+  source: https://example.invalid/hunyuan3d-license
+compatibility:
+  os: [windows]
+health_check:
+  type: process_adapter

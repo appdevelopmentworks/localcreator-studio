@@ -1,0 +1,19 @@
+schema_version: 1
+id: vendor-model-variant
+name: Vendor Model Variant
+version: unknown
+source: https://example.invalid/model
+license:
+  id: TBD
+  acceptance_required: true
+files:
+  - logical_name: model
+    filename: model.safetensors
+    expected_folder: diffusion_models
+    size_bytes: null
+    sha256: null
+compatibility:
+  plugins: []
+  min_vram_gb: null
+  recommended_vram_gb: null
+verified_at: null

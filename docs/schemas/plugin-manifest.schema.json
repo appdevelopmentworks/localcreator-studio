@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://localcreator.example/schemas/plugin-manifest.schema.json",
+  "title": "LocalCreator Plugin Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "version",
+    "publisher",
+    "category",
+    "engine",
+    "capabilities",
+    "inputs",
+    "outputs",
+    "ui_schema",
+    "requirements",
+    "permissions",
+    "license",
+    "compatibility",
+    "health_check"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "enum": ["image", "video", "audio", "music", "3d", "utility"]
+    },
+    "engine": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": ["comfy_workflow", "rest_engine", "process_engine"]
+        }
+      },
+      "additionalProperties": true
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "ui_schema": {
+      "type": ["string", "object"]
+    },
+    "requirements": {
+      "type": "object"
+    },
+    "permissions": {
+      "type": "object"
+    },
+    "license": {
+      "type": "object",
+      "required": ["id", "source"]
+    },
+    "compatibility": {
+      "type": "object"
+    },
+    "health_check": {
+      "type": "object"
+    }
+  }
+}
