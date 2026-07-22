@@ -1,12 +1,16 @@
 # Internationalization and Accessibility
 
 > Status: Baseline specification  
-> Last verified: 2026-07-06  
+> Last verified: 2026-07-07  
 > Project: LocalCreator Studio
 
 ## Languages
 
 Japanese is default. English is the second supported UI language. Do not embed user-facing text directly in components.
+
+The UI language toggle is placed in the top-right app header and remains available across all primary views.
+
+Projects and Queue must not embed user-facing copy directly in components. Their headings, actions, feedback, empty states, normalized job statuses, and known capability labels use the locale dictionary. User-created project names, filesystem paths, job/plugin IDs, and prompt content are not translated.
 
 ## Prompt language
 

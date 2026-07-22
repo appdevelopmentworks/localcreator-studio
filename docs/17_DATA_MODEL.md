@@ -1,7 +1,7 @@
 # Data Model
 
 > Status: Baseline specification  
-> Last verified: 2026-07-06  
+> Last verified: 2026-07-22  
 > Project: LocalCreator Studio
 
 ## Core entities
@@ -32,6 +32,6 @@ Every job stores job type, project ID, plugin ID/version, engine profile, model 
 - File deletion is two-step: metadata marks pending deletion, then filesystem operation, then commit/failure recovery.
 - Large binary assets are never stored as database blobs.
 
-## Phase 1 implementation note
+## Implementation note
 
-The first projects/jobs slice persists `project.json` in app-owned project folders and exposes typed project summaries to the desktop UI. SQLite metadata, migrations, asset records, attempts, output artifact records, and recovery reconciliation are still pending. `workflow-core` now defines a pure mock queue reducer using the normalized job states from `07_ENGINE_ADAPTERS.md` so UI work can proceed before real adapters submit jobs.
+Projects persist `project.json` in app-owned folders and typed project, job, attempt, output-artifact, and source-asset metadata in SQLite. Migration 2 adds output-artifact deletion state. Migration 3 adds `project_assets` with project ownership, media kind, original filename, project-relative path, SHA-256, byte count, and creation time. `projects.archived_at` is reversible catalog state and never moves or deletes a project directory. Startup recovery changes stale active jobs to `interrupted` with `APP_INTERRUPTED` while retaining progress, prompt ID, and output history. Gallery deletion marks an artifact pending, removes the validated project-owned file, then hard-deletes the artifact row; a filesystem failure restores the record to an active retryable state. Retention policies, bulk deletion, and Trash/undo remain pending.

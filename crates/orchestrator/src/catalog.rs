@@ -79,6 +79,32 @@ CREATE TABLE IF NOT EXISTS output_artifacts (
 INSERT OR IGNORE INTO schema_migrations(version) VALUES (1);
 "#;
 
+const MIGRATION_002: &str = r#"
+ALTER TABLE output_artifacts ADD COLUMN deletion_status TEXT NOT NULL DEFAULT 'active';
+ALTER TABLE output_artifacts ADD COLUMN deletion_error TEXT;
+ALTER TABLE output_artifacts ADD COLUMN deletion_requested_at TEXT;
+
+INSERT OR IGNORE INTO schema_migrations(version) VALUES (2);
+"#;
+
+const MIGRATION_003: &str = r#"
+CREATE TABLE IF NOT EXISTS project_assets (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  original_name TEXT NOT NULL,
+  relative_path TEXT NOT NULL,
+  sha256 TEXT NOT NULL,
+  bytes INTEGER NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE(project_id, relative_path)
+);
+
+CREATE INDEX IF NOT EXISTS idx_project_assets_project_id ON project_assets(project_id);
+
+INSERT OR IGNORE INTO schema_migrations(version) VALUES (3);
+"#;
+
 #[derive(Debug, Error)]
 pub enum CatalogError {
     #[error("Catalog database operation failed.")]
@@ -159,12 +185,51 @@ pub struct OutputArtifactRecord {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CatalogOutputArtifact {
+    pub id: String,
+    pub job_id: String,
+    pub project_id: String,
+    pub project_name: String,
+    pub project_directory_path: String,
+    pub kind: String,
+    pub relative_path: String,
+    pub sha256: Option<String>,
+    pub created_at: String,
+    pub job_status: String,
+    pub plugin_id: String,
+    pub capability: String,
+    pub accepted_prompt: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct RegisterOutputArtifact {
     pub job_id: String,
     pub project_id: String,
     pub kind: String,
     pub relative_path: String,
     pub sha256: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CatalogSourceAsset {
+    pub id: String,
+    pub project_id: String,
+    pub kind: String,
+    pub original_name: String,
+    pub relative_path: String,
+    pub sha256: String,
+    pub bytes: i64,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RegisterSourceAsset {
+    pub project_id: String,
+    pub kind: String,
+    pub original_name: String,
+    pub relative_path: String,
+    pub sha256: String,
+    pub bytes: i64,
 }
 
 pub fn initialize_catalog(path: &Path) -> Result<(), CatalogError> {
@@ -224,6 +289,121 @@ pub fn get_catalog_project_by_id(
 ) -> Result<CatalogProject, CatalogError> {
     let connection = open_catalog(path)?;
     get_project(&connection, project_id)
+}
+
+pub fn set_catalog_project_archived(
+    path: &Path,
+    project_id: &str,
+    archived: bool,
+) -> Result<CatalogProject, CatalogError> {
+    let connection = open_catalog(path)?;
+    let now = now_rfc3339();
+    let changed = if archived {
+        connection.execute(
+            "UPDATE projects SET archived_at = ?2, updated_at = ?2 WHERE id = ?1",
+            params![project_id, now],
+        )?
+    } else {
+        connection.execute(
+            "UPDATE projects SET archived_at = NULL, updated_at = ?2 WHERE id = ?1",
+            params![project_id, now],
+        )?
+    };
+    if changed == 0 {
+        return Err(CatalogError::Sql(rusqlite::Error::QueryReturnedNoRows));
+    }
+    get_project(&connection, project_id)
+}
+
+pub fn register_source_asset(
+    path: &Path,
+    input: RegisterSourceAsset,
+) -> Result<CatalogSourceAsset, CatalogError> {
+    let connection = open_catalog(path)?;
+    let id = uuid::Uuid::new_v4().to_string();
+    let created_at = now_rfc3339();
+    connection.execute(
+        r#"
+        INSERT INTO project_assets (
+          id, project_id, kind, original_name, relative_path, sha256, bytes, created_at
+        )
+        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+        "#,
+        params![
+            id,
+            input.project_id,
+            input.kind,
+            input.original_name,
+            input.relative_path,
+            input.sha256,
+            input.bytes,
+            created_at,
+        ],
+    )?;
+    connection.query_row(
+        "SELECT id, project_id, kind, original_name, relative_path, sha256, bytes, created_at FROM project_assets WHERE id = ?1",
+        params![id],
+        map_source_asset,
+    ).map_err(CatalogError::from)
+}
+
+pub fn register_source_assets(
+    path: &Path,
+    inputs: Vec<RegisterSourceAsset>,
+) -> Result<Vec<CatalogSourceAsset>, CatalogError> {
+    if inputs.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut connection = open_catalog(path)?;
+    let transaction = connection.transaction()?;
+    let mut assets = Vec::new();
+    for input in inputs {
+        let id = uuid::Uuid::new_v4().to_string();
+        let created_at = now_rfc3339();
+        transaction.execute(
+            r#"
+            INSERT INTO project_assets (
+              id, project_id, kind, original_name, relative_path, sha256, bytes, created_at
+            )
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+            "#,
+            params![
+                id,
+                input.project_id,
+                input.kind,
+                input.original_name,
+                input.relative_path,
+                input.sha256,
+                input.bytes,
+                created_at,
+            ],
+        )?;
+        assets.push(CatalogSourceAsset {
+            id,
+            project_id: input.project_id,
+            kind: input.kind,
+            original_name: input.original_name,
+            relative_path: input.relative_path,
+            sha256: input.sha256,
+            bytes: input.bytes,
+            created_at,
+        });
+    }
+    transaction.commit()?;
+    Ok(assets)
+}
+
+pub fn list_source_assets(
+    path: &Path,
+    project_id: &str,
+) -> Result<Vec<CatalogSourceAsset>, CatalogError> {
+    let connection = open_catalog(path)?;
+    let mut statement = connection.prepare(
+        "SELECT id, project_id, kind, original_name, relative_path, sha256, bytes, created_at FROM project_assets WHERE project_id = ?1 ORDER BY created_at DESC",
+    )?;
+    let rows = statement.query_map(params![project_id], map_source_asset)?;
+    rows.collect::<Result<Vec<_>, _>>()
+        .map_err(CatalogError::from)
 }
 
 pub fn create_catalog_job(
@@ -386,6 +566,122 @@ pub fn register_output_artifact(
     })
 }
 
+pub fn list_output_artifacts(
+    path: &Path,
+    project_id: Option<&str>,
+) -> Result<Vec<CatalogOutputArtifact>, CatalogError> {
+    let connection = open_catalog(path)?;
+    if let Some(project_id) = project_id {
+        let mut statement = connection.prepare(
+            r#"
+            SELECT
+              output_artifacts.id,
+              output_artifacts.job_id,
+              output_artifacts.project_id,
+              projects.name AS project_name,
+              projects.directory_path AS project_directory_path,
+              output_artifacts.kind,
+              output_artifacts.relative_path,
+              output_artifacts.sha256,
+              output_artifacts.created_at,
+              generation_jobs.status AS job_status,
+              generation_jobs.plugin_id,
+              generation_jobs.capability,
+              generation_jobs.accepted_prompt
+            FROM output_artifacts
+            INNER JOIN projects ON projects.id = output_artifacts.project_id
+            INNER JOIN generation_jobs ON generation_jobs.id = output_artifacts.job_id
+            WHERE output_artifacts.project_id = ?1
+            ORDER BY output_artifacts.created_at DESC
+            "#,
+        )?;
+        let rows = statement.query_map(params![project_id], map_output_artifact)?;
+        rows.collect::<Result<Vec<_>, _>>()
+            .map_err(CatalogError::from)
+    } else {
+        let mut statement = connection.prepare(
+            r#"
+            SELECT
+              output_artifacts.id,
+              output_artifacts.job_id,
+              output_artifacts.project_id,
+              projects.name AS project_name,
+              projects.directory_path AS project_directory_path,
+              output_artifacts.kind,
+              output_artifacts.relative_path,
+              output_artifacts.sha256,
+              output_artifacts.created_at,
+              generation_jobs.status AS job_status,
+              generation_jobs.plugin_id,
+              generation_jobs.capability,
+              generation_jobs.accepted_prompt
+            FROM output_artifacts
+            INNER JOIN projects ON projects.id = output_artifacts.project_id
+            INNER JOIN generation_jobs ON generation_jobs.id = output_artifacts.job_id
+            ORDER BY output_artifacts.created_at DESC
+            "#,
+        )?;
+        let rows = statement.query_map([], map_output_artifact)?;
+        rows.collect::<Result<Vec<_>, _>>()
+            .map_err(CatalogError::from)
+    }
+}
+
+pub fn begin_output_artifact_deletion(
+    path: &Path,
+    artifact_id: &str,
+) -> Result<CatalogOutputArtifact, CatalogError> {
+    let connection = open_catalog(path)?;
+    let changed = connection.execute(
+        r#"
+        UPDATE output_artifacts
+        SET deletion_status = 'pending', deletion_error = NULL, deletion_requested_at = ?2
+        WHERE id = ?1
+        "#,
+        params![artifact_id, now_rfc3339()],
+    )?;
+    if changed == 0 {
+        return Err(CatalogError::Sql(rusqlite::Error::QueryReturnedNoRows));
+    }
+
+    get_output_artifact(&connection, artifact_id)
+}
+
+pub fn fail_output_artifact_deletion(
+    path: &Path,
+    artifact_id: &str,
+    error: &str,
+) -> Result<(), CatalogError> {
+    let connection = open_catalog(path)?;
+    let changed = connection.execute(
+        r#"
+        UPDATE output_artifacts
+        SET deletion_status = 'active', deletion_error = ?2, deletion_requested_at = NULL
+        WHERE id = ?1
+        "#,
+        params![artifact_id, error],
+    )?;
+    if changed == 0 {
+        return Err(CatalogError::Sql(rusqlite::Error::QueryReturnedNoRows));
+    }
+    Ok(())
+}
+
+pub fn complete_output_artifact_deletion(
+    path: &Path,
+    artifact_id: &str,
+) -> Result<(), CatalogError> {
+    let connection = open_catalog(path)?;
+    let changed = connection.execute(
+        "DELETE FROM output_artifacts WHERE id = ?1",
+        params![artifact_id],
+    )?;
+    if changed == 0 {
+        return Err(CatalogError::Sql(rusqlite::Error::QueryReturnedNoRows));
+    }
+    Ok(())
+}
+
 pub fn interrupted_jobs(path: &Path) -> Result<Vec<CatalogJob>, CatalogError> {
     let connection = open_catalog(path)?;
     let mut statement = connection.prepare(
@@ -396,6 +692,44 @@ pub fn interrupted_jobs(path: &Path) -> Result<Vec<CatalogJob>, CatalogError> {
         .map_err(CatalogError::from)
 }
 
+pub fn recover_interrupted_jobs(path: &Path) -> Result<Vec<CatalogJob>, CatalogError> {
+    let mut connection = open_catalog(path)?;
+    let transaction = connection.transaction()?;
+    let mut statement = transaction.prepare(
+        "SELECT id FROM generation_jobs WHERE status IN ('queued','starting_engine','running','finalizing','cancel_requested') ORDER BY updated_at ASC",
+    )?;
+    let ids = statement
+        .query_map([], |row| row.get::<_, String>(0))?
+        .collect::<Result<Vec<_>, _>>()?;
+    drop(statement);
+    if ids.is_empty() {
+        transaction.commit()?;
+        return Ok(Vec::new());
+    }
+    let now = now_rfc3339();
+    let error_json = serde_json::json!({
+        "code": "APP_INTERRUPTED",
+        "message": "LocalCreator closed before this job reached a terminal state. Check ComfyUI and Gallery before generating again."
+    })
+    .to_string();
+    for id in &ids {
+        transaction.execute(
+            r#"
+            UPDATE generation_jobs
+            SET status = 'interrupted', updated_at = ?2, error_json = ?3
+            WHERE id = ?1
+            "#,
+            params![id, now, error_json],
+        )?;
+    }
+    transaction.commit()?;
+
+    let connection = open_catalog(path)?;
+    ids.into_iter()
+        .map(|id| get_job(&connection, &id))
+        .collect::<Result<Vec<_>, _>>()
+}
+
 fn open_catalog(path: &Path) -> Result<Connection, CatalogError> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|error| {
@@ -403,10 +737,30 @@ fn open_catalog(path: &Path) -> Result<Connection, CatalogError> {
         })?;
     }
 
-    let connection = Connection::open(path)?;
+    let mut connection = Connection::open(path)?;
     connection.pragma_update(None, "foreign_keys", "ON")?;
     connection.pragma_update(None, "journal_mode", "WAL")?;
     connection.execute_batch(MIGRATION_001)?;
+    let migration_002_applied = connection.query_row(
+        "SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version = 2)",
+        [],
+        |row| row.get::<_, bool>(0),
+    )?;
+    if !migration_002_applied {
+        let transaction = connection.transaction()?;
+        transaction.execute_batch(MIGRATION_002)?;
+        transaction.commit()?;
+    }
+    let migration_003_applied = connection.query_row(
+        "SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version = 3)",
+        [],
+        |row| row.get::<_, bool>(0),
+    )?;
+    if !migration_003_applied {
+        let transaction = connection.transaction()?;
+        transaction.execute_batch(MIGRATION_003)?;
+        transaction.commit()?;
+    }
     Ok(connection)
 }
 
@@ -420,12 +774,57 @@ fn get_project(connection: &Connection, id: &str) -> Result<CatalogProject, Cata
         .map_err(CatalogError::from)
 }
 
+fn map_source_asset(row: &rusqlite::Row<'_>) -> rusqlite::Result<CatalogSourceAsset> {
+    Ok(CatalogSourceAsset {
+        id: row.get(0)?,
+        project_id: row.get(1)?,
+        kind: row.get(2)?,
+        original_name: row.get(3)?,
+        relative_path: row.get(4)?,
+        sha256: row.get(5)?,
+        bytes: row.get(6)?,
+        created_at: row.get(7)?,
+    })
+}
+
 fn get_job(connection: &Connection, id: &str) -> Result<CatalogJob, CatalogError> {
     connection
         .query_row(
             "SELECT * FROM generation_jobs WHERE id = ?1",
             params![id],
             map_job,
+        )
+        .map_err(CatalogError::from)
+}
+
+fn get_output_artifact(
+    connection: &Connection,
+    artifact_id: &str,
+) -> Result<CatalogOutputArtifact, CatalogError> {
+    connection
+        .query_row(
+            r#"
+            SELECT
+              output_artifacts.id,
+              output_artifacts.job_id,
+              output_artifacts.project_id,
+              projects.name AS project_name,
+              projects.directory_path AS project_directory_path,
+              output_artifacts.kind,
+              output_artifacts.relative_path,
+              output_artifacts.sha256,
+              output_artifacts.created_at,
+              generation_jobs.status AS job_status,
+              generation_jobs.plugin_id,
+              generation_jobs.capability,
+              generation_jobs.accepted_prompt
+            FROM output_artifacts
+            INNER JOIN projects ON projects.id = output_artifacts.project_id
+            INNER JOIN generation_jobs ON generation_jobs.id = output_artifacts.job_id
+            WHERE output_artifacts.id = ?1
+            "#,
+            params![artifact_id],
+            map_output_artifact,
         )
         .map_err(CatalogError::from)
 }
@@ -485,6 +884,24 @@ fn map_job(row: &rusqlite::Row<'_>) -> rusqlite::Result<CatalogJob> {
                     Box::new(error),
                 )
             })?,
+    })
+}
+
+fn map_output_artifact(row: &rusqlite::Row<'_>) -> rusqlite::Result<CatalogOutputArtifact> {
+    Ok(CatalogOutputArtifact {
+        id: row.get("id")?,
+        job_id: row.get("job_id")?,
+        project_id: row.get("project_id")?,
+        project_name: row.get("project_name")?,
+        project_directory_path: row.get("project_directory_path")?,
+        kind: row.get("kind")?,
+        relative_path: row.get("relative_path")?,
+        sha256: row.get("sha256")?,
+        created_at: row.get("created_at")?,
+        job_status: row.get("job_status")?,
+        plugin_id: row.get("plugin_id")?,
+        capability: row.get("capability")?,
+        accepted_prompt: row.get("accepted_prompt")?,
     })
 }
 
@@ -567,6 +984,26 @@ mod tests {
         )
         .unwrap();
         assert_eq!(output.relative_path, "outputs/images/result.png");
+        let listed_outputs = list_output_artifacts(&database_path, None).unwrap();
+        assert_eq!(listed_outputs.len(), 1);
+        assert_eq!(listed_outputs[0].id, output.id);
+        assert_eq!(listed_outputs[0].project_name, "Catalog Demo");
+        assert_eq!(listed_outputs[0].job_status, "running");
+        assert_eq!(listed_outputs[0].accepted_prompt, "hello");
+        assert_eq!(listed_outputs[0].plugin_id, "z-image");
+
+        let pending = begin_output_artifact_deletion(&database_path, &output.id).unwrap();
+        assert_eq!(pending.id, output.id);
+        fail_output_artifact_deletion(&database_path, &output.id, "file is busy").unwrap();
+        assert_eq!(
+            list_output_artifacts(&database_path, None).unwrap().len(),
+            1
+        );
+        begin_output_artifact_deletion(&database_path, &output.id).unwrap();
+        complete_output_artifact_deletion(&database_path, &output.id).unwrap();
+        assert!(list_output_artifacts(&database_path, None)
+            .unwrap()
+            .is_empty());
 
         let interrupted = interrupted_jobs(&database_path).unwrap();
         assert_eq!(interrupted.len(), 1);
@@ -584,5 +1021,87 @@ mod tests {
         .unwrap();
         assert_eq!(completed.status, "completed");
         assert!(interrupted_jobs(&database_path).unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn archives_projects_catalogs_assets_and_recovers_active_jobs_once() {
+        let dir = tempdir().unwrap();
+        let database_path = dir.path().join("catalog.sqlite3");
+        let project = create_project_in_root(
+            &dir.path().join("projects"),
+            CreateProjectRequest {
+                name: "Recovery".to_owned(),
+            },
+        )
+        .await
+        .unwrap();
+        upsert_project(&database_path, &project).unwrap();
+
+        let archived =
+            set_catalog_project_archived(&database_path, &project.manifest.id, true).unwrap();
+        assert!(archived.archived_at.is_some());
+        assert!(list_catalog_projects(&database_path, false)
+            .unwrap()
+            .is_empty());
+        assert_eq!(
+            list_catalog_projects(&database_path, true).unwrap().len(),
+            1
+        );
+        let restored =
+            set_catalog_project_archived(&database_path, &project.manifest.id, false).unwrap();
+        assert!(restored.archived_at.is_none());
+
+        register_source_assets(
+            &database_path,
+            vec![RegisterSourceAsset {
+                project_id: project.manifest.id.clone(),
+                kind: "image".to_owned(),
+                original_name: "reference.png".to_owned(),
+                relative_path: "assets/images/reference.png".to_owned(),
+                sha256: "abc".to_owned(),
+                bytes: 3,
+            }],
+        )
+        .unwrap();
+        let assets = list_source_assets(&database_path, &project.manifest.id).unwrap();
+        assert_eq!(assets.len(), 1);
+        assert_eq!(assets[0].original_name, "reference.png");
+
+        let job = create_catalog_job(
+            &database_path,
+            CreateCatalogJob {
+                project_id: project.manifest.id,
+                job_type: "video".to_owned(),
+                plugin_id: "ltx-2-3-t2v".to_owned(),
+                plugin_version: "0.1.0".to_owned(),
+                capability: "text-to-video".to_owned(),
+                original_prompt: "motion".to_owned(),
+                accepted_prompt: "motion".to_owned(),
+                seed: None,
+                settings: serde_json::json!({}),
+            },
+        )
+        .unwrap();
+        update_catalog_job_status(
+            &database_path,
+            UpdateCatalogJobStatus {
+                job_id: job.id.clone(),
+                status: "running".to_owned(),
+                progress: 47,
+                comfy_prompt_id: Some("still-running-in-comfy".to_owned()),
+                error: None,
+            },
+        )
+        .unwrap();
+
+        let recovered = recover_interrupted_jobs(&database_path).unwrap();
+        assert_eq!(recovered.len(), 1);
+        assert_eq!(recovered[0].status, "interrupted");
+        assert_eq!(recovered[0].progress, 47);
+        assert_eq!(
+            recovered[0].error.as_ref().unwrap()["code"],
+            "APP_INTERRUPTED"
+        );
+        assert!(recover_interrupted_jobs(&database_path).unwrap().is_empty());
     }
 }

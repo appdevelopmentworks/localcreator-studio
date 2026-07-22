@@ -24,6 +24,8 @@ Display source, publisher, version, permissions, and signature/trust status. Scr
 
 Use staging and atomic writes. Never follow unexpected symlinks during deletion/export. Preserve originals.
 
+Gallery deletion accepts a catalog artifact ID rather than a renderer-provided deletion path. Tauri resolves and validates the canonical LocalCreator project path, rejects links and unsupported output folders/extensions, and deletes only registered image, video, music, or GLB project outputs.
+
 ## Privacy controls
 
 - External prompt enhancement off/on

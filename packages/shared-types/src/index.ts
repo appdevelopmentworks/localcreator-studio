@@ -61,7 +61,87 @@ export interface ComfyUiSettings {
   server_url: string;
   input_path: string;
   output_path: string;
+  diffusion_models_path: string;
   auto_start: boolean;
+}
+
+export interface AceStepSettings {
+  server_url: string;
+  root_path: string;
+}
+
+export interface ImageGenerationPreferences {
+  project_id: string;
+  model_source: "diffusion_model" | "checkpoint";
+  diffusion_model: string;
+  turbo_model: string;
+  upscale_model: string;
+  checkpoint: string;
+  text_encoder: string;
+  vae_model: string;
+  prompt: string;
+  negative_prompt: string;
+  seed: number;
+  width: number;
+  height: number;
+  steps: number;
+  cfg: number;
+  sampler_name: string;
+  scheduler: string;
+}
+
+export interface VideoGenerationPreferences {
+  project_id: string;
+  mode: "t2v" | "i2v" | "ia2v";
+  prompt: string;
+  checkpoint: string;
+  text_encoder: string;
+  vae_model: string;
+  lora_model: string;
+  upscale_model: string;
+  negative_prompt: string;
+  source_image_path: string;
+  source_audio_path: string;
+  duration_seconds: number;
+  width: number;
+  height: number;
+  fps: number;
+  seed: number;
+  output_format: "mp4" | "webm";
+  camera_intensity: "none" | "subtle" | "normal" | "dynamic";
+  motion_intensity: "low" | "medium" | "high";
+  identity_preservation: "standard" | "strong";
+}
+
+export interface MusicGenerationPreferences {
+  project_id: string;
+  model: string;
+  style_prompt: string;
+  lyrics: string;
+  instrumental: boolean;
+  duration_seconds: number;
+  language: "ja" | "en" | "auto";
+  seed: number;
+  quality_preset: "draft" | "balanced" | "high";
+  candidate_count: number;
+  output_format: "wav" | "mp3";
+}
+
+export interface Model3dGenerationPreferences {
+  project_id: string;
+  model: string;
+  source_image_path: string;
+  quality_preset: "draft" | "standard" | "high";
+  simplification: "none" | "medium" | "strong";
+  seed: number;
+  output_format: "glb";
+}
+
+export interface GenerationPreferences {
+  image: ImageGenerationPreferences;
+  video: VideoGenerationPreferences;
+  music: MusicGenerationPreferences;
+  model3d: Model3dGenerationPreferences;
 }
 
 export interface AppConfig {
@@ -77,6 +157,8 @@ export interface AppConfig {
   };
   engine_profiles: Array<Record<string, unknown>>;
   comfy_ui: ComfyUiSettings;
+  ace_step: AceStepSettings;
+  generation_preferences: GenerationPreferences;
   ui: {
     active_view: string;
   };
@@ -176,13 +258,45 @@ export interface ComfyImageGenerationOptions {
   ok: boolean;
   title: string;
   message: string;
+  diffusion_models: string[];
   checkpoints: string[];
+  text_encoders: string[];
+  vae_models: string[];
+  upscale_models: string[];
   samplers: string[];
   schedulers: string[];
   required_nodes: string[];
   missing_nodes: string[];
   technical_details?: string;
 }
+
+export interface ComfyUpscaleOptions {
+  ok: boolean;
+  title: string;
+  message: string;
+  models: string[];
+  required_nodes: string[];
+  missing_nodes: string[];
+  detected_nodes: string[];
+  technical_details?: string;
+}
+
+export interface ComfyVideoGenerationOptions {
+  ok: boolean;
+  title: string;
+  message: string;
+  checkpoints: string[];
+  text_encoders: string[];
+  vae_models: string[];
+  loras: string[];
+  upscale_models: string[];
+  required_nodes: string[];
+  missing_nodes: string[];
+  detected_nodes: string[];
+  technical_details?: string;
+}
+
+export type ComfyImageModelSource = "diffusion_model" | "checkpoint";
 
 export interface SubmitComfyWorkflowRequest {
   server_url: string;
@@ -200,6 +314,39 @@ export interface CollectComfyHistoryRequest {
 export interface InterruptComfyRequest {
   server_url: string;
   job_id?: string | null;
+}
+
+export interface LocalFilePreviewRequest {
+  path: string;
+  kind?: "image" | "audio" | null;
+}
+
+export interface LocalFilePreviewResult {
+  ok: boolean;
+  title: string;
+  message: string;
+  path: string;
+  mime_type?: string | null;
+  data_url?: string | null;
+  technical_details?: string | null;
+}
+
+export interface StageBrowserSourceImageRequest {
+  filename: string;
+  data_url: string;
+}
+
+export interface StagedBrowserSourceImageResult {
+  path: string;
+}
+
+export interface StageBrowserSourceAudioRequest {
+  filename: string;
+  data_url: string;
+}
+
+export interface StagedBrowserSourceAudioResult {
+  path: string;
 }
 
 export interface CreateProjectRequest {
@@ -223,6 +370,66 @@ export interface ProjectSummary {
   project_file_path: string;
 }
 
+export interface RenameProjectRequest {
+  project_id: string;
+  name: string;
+}
+
+export interface DuplicateProjectRequest {
+  project_id: string;
+  name: string;
+}
+
+export interface SetProjectArchivedRequest {
+  project_id: string;
+  archived: boolean;
+}
+
+export interface ExportProjectRequest {
+  project_id: string;
+  destination_parent_path: string;
+}
+
+export interface ProjectExportResult {
+  ok: boolean;
+  project_id: string;
+  export_path: string;
+  file_count: number;
+  total_bytes: number;
+}
+
+export interface ImportProjectRequest {
+  source_directory_path: string;
+}
+
+export interface ProjectImportResult {
+  ok: boolean;
+  project: ProjectSummary;
+  imported_output_count: number;
+}
+
+export interface ImportProjectAssetsRequest {
+  project_id: string;
+  source_paths: string[];
+}
+
+export interface CatalogSourceAsset {
+  id: string;
+  project_id: string;
+  kind: "image" | "audio" | "video" | "3d";
+  original_name: string;
+  relative_path: string;
+  sha256: string;
+  bytes: number;
+  created_at: string;
+}
+
+export interface ImportProjectAssetsResult {
+  ok: boolean;
+  project_id: string;
+  assets: CatalogSourceAsset[];
+}
+
 export interface CatalogProject {
   id: string;
   name: string;
@@ -231,6 +438,10 @@ export interface CatalogProject {
   created_at: string;
   updated_at: string;
   archived_at?: string | null;
+}
+
+export interface RecoverInterruptedJobsResult {
+  recovered_jobs: CatalogJob[];
 }
 
 export const GENERATION_JOB_STATES = [
@@ -369,10 +580,37 @@ export interface OutputArtifactRecord {
   created_at: string;
 }
 
+export interface CatalogOutputArtifact {
+  id: string;
+  job_id: string;
+  project_id: string;
+  project_name: string;
+  project_directory_path: string;
+  kind: string;
+  relative_path: string;
+  sha256?: string | null;
+  created_at: string;
+  job_status: string;
+  plugin_id: string;
+  capability: string;
+  accepted_prompt: string;
+}
+
+export interface GalleryOutputRecord {
+  artifact: CatalogOutputArtifact;
+  absolute_path?: string | null;
+  filename: string;
+  file_exists: boolean;
+}
+
 export interface GenerateComfyCheckpointImageRequest {
   server_url: string;
   project_id: string;
-  checkpoint: string;
+  model_source?: ComfyImageModelSource | null;
+  diffusion_model?: string | null;
+  checkpoint?: string | null;
+  text_encoder?: string | null;
+  vae_model?: string | null;
   prompt: string;
   negative_prompt?: string | null;
   seed: number;
@@ -382,12 +620,71 @@ export interface GenerateComfyCheckpointImageRequest {
   cfg: number;
   sampler_name: string;
   scheduler: string;
+  turbo_model?: string | null;
+  upscale_model?: string | null;
+  upscale_megapixels?: number | null;
+  turbo_steps?: number | null;
+  turbo_denoise?: number | null;
+}
+
+export interface GenerateComfyUpscaleRequest {
+  server_url: string;
+  project_id: string;
+  model: string;
+  source_image_path: string;
+  scale: 2 | 4;
+  output_format: "png";
 }
 
 export interface GeneratedImageOutput {
   artifact: OutputArtifactRecord;
   source: ComfyOutputReference;
   absolute_path: string;
+}
+
+export interface DownloadProjectOutputRequest {
+  source_path: string;
+}
+
+export interface DownloadProjectOutputResult {
+  ok: boolean;
+  title: string;
+  message: string;
+  destination_path: string;
+}
+
+export interface DeleteProjectOutputRequest {
+  artifact_id: string;
+}
+
+export interface DeleteProjectOutputResult {
+  ok: boolean;
+  title: string;
+  message: string;
+  artifact_id: string;
+  file_deleted: boolean;
+}
+
+export interface GeneratedVideoOutput {
+  artifact: OutputArtifactRecord;
+  source: ComfyOutputReference;
+  absolute_path: string;
+}
+
+export interface GeneratedMusicOutput {
+  artifact: OutputArtifactRecord;
+  absolute_path: string;
+  filename: string;
+  duration_seconds: number;
+  sample_rate: number;
+}
+
+export interface GeneratedModel3dOutput {
+  artifact: OutputArtifactRecord;
+  absolute_path: string;
+  filename: string;
+  triangle_count: number;
+  source_image_sha256?: string | null;
 }
 
 export interface GenerateComfyCheckpointImageResult {
@@ -400,7 +697,193 @@ export interface GenerateComfyCheckpointImageResult {
   technical_details?: string | null;
 }
 
+export interface GenerateComfyUpscaleResult {
+  ok: boolean;
+  title: string;
+  message: string;
+  job: CatalogJob;
+  prompt_id?: string | null;
+  outputs: GeneratedImageOutput[];
+  technical_details?: string | null;
+}
+
+export interface GenerateComfyLtxVideoRequest {
+  server_url: string;
+  project_id: string;
+  mode: "t2v" | "i2v" | "ia2v";
+  checkpoint: string;
+  text_encoder: string;
+  lora_model?: string | null;
+  upscale_model?: string | null;
+  prompt: string;
+  negative_prompt?: string | null;
+  source_image_path?: string | null;
+  source_audio_path?: string | null;
+  seed: number;
+  width: number;
+  height: number;
+  duration_seconds: number;
+  fps: number;
+  output_format: "mp4" | "webm";
+  camera_intensity?: string | null;
+  motion_intensity?: string | null;
+  identity_preservation?: string | null;
+}
+
+export interface GenerateComfyLtxVideoResult {
+  ok: boolean;
+  title: string;
+  message: string;
+  job: CatalogJob;
+  prompt_id?: string | null;
+  outputs: GeneratedVideoOutput[];
+  technical_details?: string | null;
+}
+
+export interface GenerateAceStepMusicRequest {
+  server_url: string;
+  project_id: string;
+  model?: string | null;
+  style_prompt: string;
+  lyrics?: string | null;
+  instrumental: boolean;
+  duration_seconds: number;
+  language: "ja" | "en" | "auto";
+  seed: number;
+  quality_preset: "draft" | "balanced" | "high";
+  candidate_count: number;
+  output_format: "wav" | "mp3";
+}
+
+export interface GenerateComfyAceStepMusicRequest {
+  server_url: string;
+  project_id: string;
+  checkpoint: string;
+  style_prompt: string;
+  lyrics?: string | null;
+  instrumental: boolean;
+  duration_seconds: number;
+  language: "ja" | "en" | "auto";
+  seed: number;
+  quality_preset: "draft" | "balanced" | "high";
+  candidate_count: number;
+  output_format: "mp3";
+}
+
+export interface AceStepMusicOptions {
+  ok: boolean;
+  title: string;
+  message: string;
+  server_url: string;
+  models: string[];
+  default_model?: string | null;
+  technical_details?: string | null;
+}
+
+export interface ComfyAceStepMusicOptions {
+  ok: boolean;
+  title: string;
+  message: string;
+  checkpoints: string[];
+  required_nodes: string[];
+  missing_nodes: string[];
+  technical_details?: string | null;
+}
+
+export interface ComfyHunyuan3dOptions {
+  ok: boolean;
+  title: string;
+  message: string;
+  checkpoints: string[];
+  required_nodes: string[];
+  missing_nodes: string[];
+  technical_details?: string | null;
+}
+
+export interface AceStepConnectionResult {
+  ok: boolean;
+  title: string;
+  message: string;
+  server_url: string;
+  elapsed_ms: number;
+  service?: string | null;
+  version?: string | null;
+  technical_details?: string | null;
+}
+
+export type AceStepProcessState = "ready" | "starting" | "stopped" | "failed";
+
+export interface AceStepProcessStatus {
+  ok: boolean;
+  state: AceStepProcessState;
+  title: string;
+  message: string;
+  server_url: string;
+  managed: boolean;
+  process_id?: number | null;
+  root_path?: string | null;
+  log_path?: string | null;
+  technical_details?: string | null;
+}
+
+export interface GenerateAceStepMusicResult {
+  ok: boolean;
+  title: string;
+  message: string;
+  job: CatalogJob;
+  outputs: GeneratedMusicOutput[];
+  adapter_mode:
+    "local_smoke" | "ace_step_api" | "ace_step_process" | "comfyui_workflow";
+  technical_details?: string | null;
+}
+
+export interface GenerateHunyuan3dModelRequest {
+  project_id: string;
+  source_image_path: string;
+  prompt?: string | null;
+  remove_background: boolean;
+  quality_preset: "draft" | "standard" | "high";
+  simplification: "none" | "medium" | "strong";
+  seed: number;
+  output_format: "glb";
+}
+
+export interface GenerateComfyHunyuan3dModelRequest {
+  server_url: string;
+  project_id: string;
+  checkpoint: string;
+  source_image_path: string;
+  quality_preset: "draft" | "standard" | "high";
+  simplification: "none" | "medium" | "strong";
+  seed: number;
+  output_format: "glb";
+}
+
+export interface GenerateHunyuan3dModelResult {
+  ok: boolean;
+  title: string;
+  message: string;
+  job: CatalogJob;
+  outputs: GeneratedModel3dOutput[];
+  adapter_mode: "local_smoke" | "hunyuan3d_process" | "comfyui_workflow";
+  technical_details?: string | null;
+}
+
+export interface ComfyImageGenerationProgressEvent {
+  job_id: string;
+  prompt_id?: string | null;
+  stage: string;
+  progress: number;
+  message: string;
+}
+
+export type ComfyVideoGenerationProgressEvent =
+  ComfyImageGenerationProgressEvent;
+
+export type CreatorGenerationProgressEvent = ComfyImageGenerationProgressEvent;
+
 export const DEFAULT_COMFY_URL = "http://127.0.0.1:8188";
+export const DEFAULT_ACE_STEP_URL = "http://127.0.0.1:8001";
 
 export const defaultAppConfig = (): AppConfig => ({
   schema_version: 1,
@@ -419,7 +902,81 @@ export const defaultAppConfig = (): AppConfig => ({
     server_url: DEFAULT_COMFY_URL,
     input_path: "",
     output_path: "",
+    diffusion_models_path: "",
     auto_start: false,
+  },
+  ace_step: {
+    server_url: DEFAULT_ACE_STEP_URL,
+    root_path: "",
+  },
+  generation_preferences: {
+    image: {
+      project_id: "",
+      model_source: "diffusion_model",
+      diffusion_model: "",
+      turbo_model: "",
+      upscale_model: "",
+      checkpoint: "",
+      text_encoder: "",
+      vae_model: "",
+      prompt:
+        "A calm creator studio desk, soft morning light, detailed illustration",
+      negative_prompt: "blurry, low quality, distorted",
+      seed: -1,
+      width: 1024,
+      height: 1024,
+      steps: 30,
+      cfg: 4,
+      sampler_name: "res_multistep",
+      scheduler: "simple",
+    },
+    video: {
+      project_id: "",
+      mode: "t2v",
+      prompt:
+        "A calm cinematic creator studio scene, slow camera push-in, soft practical lights, gentle motion.",
+      checkpoint: "",
+      text_encoder: "",
+      vae_model: "",
+      lora_model: "",
+      upscale_model: "",
+      negative_prompt:
+        "blurry, low quality, still frame, frames, watermark, overlay, titles, has blurbox, has subtitles, flickering, morphing, distorted face, unnatural movement",
+      source_image_path: "",
+      source_audio_path: "",
+      duration_seconds: 5,
+      width: 1920,
+      height: 1080,
+      fps: 24,
+      seed: -1,
+      output_format: "mp4",
+      camera_intensity: "subtle",
+      motion_intensity: "medium",
+      identity_preservation: "standard",
+    },
+    music: {
+      project_id: "",
+      model: "",
+      style_prompt:
+        "Warm cinematic pop instrumental, gentle piano, soft synth pad, hopeful mood",
+      lyrics: "",
+      instrumental: true,
+      duration_seconds: 30,
+      language: "auto",
+      seed: -1,
+      quality_preset: "draft",
+      candidate_count: 1,
+      output_format: "wav",
+    },
+    model3d: {
+      project_id: "",
+      model: "",
+      source_image_path: "",
+      quality_preset: "standard",
+      simplification: "medium",
+      seed: -1,
+      output_format: "glb",
+    },
   },
   ui: {
     active_view: "home",

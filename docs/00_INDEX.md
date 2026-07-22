@@ -1,7 +1,7 @@
 # Documentation Index
 
 > Status: Baseline specification  
-> Last verified: 2026-07-06  
+> Last verified: 2026-07-22
 > Project: LocalCreator Studio
 
 ## Read in this order
@@ -26,9 +26,13 @@
 | Architecture       | 04, 05, 06, 07, 31, 32                            |
 | ComfyUI and models | 08, 10–14, 18, 19                                 |
 | Prompt AI          | 09, 10, 20                                        |
-| Reliability        | 22, 23, 24, 27, 28, 29                            |
+| Reliability        | 22, 23, 24, 27, 28, 29, 40                        |
 | Governance         | 21, 25, 26, 30, 33, 34, ADRs                      |
 | Codex workflow     | 35, 36, 37, 39, root `AGENTS.md`, root `PLANS.md` |
+
+## Operator documentation
+
+- `40_WINDOWS_OPERATION_MANUAL.md`: Windows 11/NVIDIA環境の準備、ComfyUI接続、日常運用、バックアップ、障害対応、インストーラー配布
 
 ## Source of truth hierarchy
 

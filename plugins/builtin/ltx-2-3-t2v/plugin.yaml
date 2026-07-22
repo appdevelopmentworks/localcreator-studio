@@ -13,6 +13,9 @@ inputs:
   - id: prompt
     type: textarea
     required: true
+  - id: negative_prompt
+    type: textarea
+    required: false
 outputs:
   - id: video
     type: video
@@ -20,9 +23,26 @@ ui_schema: ui-schema.json
 requirements:
   localcreator_plugin_api: ">=1 <2"
   required_nodes:
-    - ComfyUI-LTXVideo
+    - CheckpointLoaderSimple
+    - LTXAVTextEncoderLoader
+    - LTXVImgToVideoInplace
+    - LTXVAudioVAELoader
+    - LTXVEmptyLatentAudio
+    - LTXVConcatAVLatent
+    - LTXVSeparateAVLatent
+    - LoraLoaderModelOnly
+    - ManualSigmas
+    - LTXVCropGuides
+    - LatentUpscaleModelLoader
+    - LTXVLatentUpsampler
+    - VAEDecodeTiled
+    - LTXVAudioVAEDecode
+    - CreateVideo
+    - SaveVideo
   required_models:
     - ltx-2.3-video
+    - ltx-2.3-distilled-lora
+    - ltx-2.3-spatial-upscaler
 permissions:
   filesystem:
     read: [project-assets]

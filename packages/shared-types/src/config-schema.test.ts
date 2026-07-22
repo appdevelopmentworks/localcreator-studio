@@ -27,4 +27,23 @@ describe("config schema", () => {
     expect(validate(config)).toBe(false);
     expect(JSON.stringify(validate.errors)).toContain("additionalProperties");
   });
+
+  it("rejects unknown generation preference fields", () => {
+    const ajv = new Ajv2020({ strict: false, allErrors: true });
+    const validate = ajv.compile(configSchema);
+    const defaults = defaultAppConfig();
+    const config = {
+      ...defaults,
+      generation_preferences: {
+        ...defaults.generation_preferences,
+        image: {
+          ...defaults.generation_preferences.image,
+          preview_data_url: "data:image/png;base64,not-persisted",
+        },
+      },
+    };
+
+    expect(validate(config)).toBe(false);
+    expect(JSON.stringify(validate.errors)).toContain("additionalProperties");
+  });
 });

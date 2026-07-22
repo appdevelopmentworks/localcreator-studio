@@ -5,8 +5,8 @@ version: 0.1.0
 publisher: localcreator
 category: 3d
 engine:
-  type: process_engine
-  adapter: hunyuan3d
+  type: comfy_workflow
+  adapter: comfyui-hunyuan3d-2-1
 capabilities:
   - image-to-mesh
 inputs:
@@ -19,15 +19,25 @@ outputs:
 ui_schema: ui-schema.json
 requirements:
   localcreator_plugin_api: ">=1 <2"
-  required_nodes: []
+  required_nodes:
+    - ImageOnlyCheckpointLoader
+    - ModelSamplingAuraFlow
+    - LoadImage
+    - CLIPVisionEncode
+    - Hunyuan3Dv2Conditioning
+    - EmptyLatentHunyuan3Dv2
+    - KSampler
+    - VAEDecodeHunyuan3D
+    - VoxelToMesh
+    - SaveGLB
   required_models:
-    - hunyuan3d-2.1
+    - hunyuan_3d_v2.1.safetensors
 permissions:
   filesystem:
     read: [project-assets]
     write: [project-outputs]
-  network: []
-  process_execution: true
+  network: [loopback]
+  process_execution: false
   gpu: true
 license:
   id: TBD
@@ -35,4 +45,4 @@ license:
 compatibility:
   os: [windows]
 health_check:
-  type: process_adapter
+  type: comfyui_object_info

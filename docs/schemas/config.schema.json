@@ -11,6 +11,7 @@
     "prompt_enhancer",
     "engine_profiles",
     "comfy_ui",
+    "ace_step",
     "ui"
   ],
   "properties": {
@@ -74,8 +75,181 @@
         "output_path": {
           "type": "string"
         },
+        "diffusion_models_path": {
+          "type": "string"
+        },
         "auto_start": {
           "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ace_step": {
+      "type": "object",
+      "required": ["server_url", "root_path"],
+      "properties": {
+        "server_url": {
+          "type": "string",
+          "default": "http://127.0.0.1:8001"
+        },
+        "root_path": {
+          "type": "string",
+          "default": ""
+        }
+      },
+      "additionalProperties": false
+    },
+    "generation_preferences": {
+      "type": "object",
+      "required": ["image", "video", "music", "model3d"],
+      "properties": {
+        "image": {
+          "type": "object",
+          "required": [
+            "project_id",
+            "model_source",
+            "diffusion_model",
+            "turbo_model",
+            "upscale_model",
+            "checkpoint",
+            "text_encoder",
+            "vae_model",
+            "prompt",
+            "negative_prompt",
+            "seed",
+            "width",
+            "height",
+            "steps",
+            "cfg",
+            "sampler_name",
+            "scheduler"
+          ],
+          "properties": {
+            "project_id": { "type": "string" },
+            "model_source": {
+              "enum": ["diffusion_model", "checkpoint"]
+            },
+            "diffusion_model": { "type": "string" },
+            "turbo_model": { "type": "string" },
+            "upscale_model": { "type": "string" },
+            "checkpoint": { "type": "string" },
+            "text_encoder": { "type": "string" },
+            "vae_model": { "type": "string" },
+            "prompt": { "type": "string" },
+            "negative_prompt": { "type": "string" },
+            "seed": { "type": "integer" },
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 },
+            "steps": { "type": "integer", "minimum": 1 },
+            "cfg": { "type": "number", "minimum": 0 },
+            "sampler_name": { "type": "string" },
+            "scheduler": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "video": {
+          "type": "object",
+          "required": [
+            "project_id",
+            "mode",
+            "prompt",
+            "checkpoint",
+            "text_encoder",
+            "vae_model",
+            "lora_model",
+            "upscale_model",
+            "negative_prompt",
+            "source_image_path",
+            "source_audio_path",
+            "duration_seconds",
+            "width",
+            "height",
+            "fps",
+            "seed",
+            "output_format",
+            "camera_intensity",
+            "motion_intensity",
+            "identity_preservation"
+          ],
+          "properties": {
+            "project_id": { "type": "string" },
+            "mode": { "enum": ["t2v", "i2v", "ia2v"] },
+            "prompt": { "type": "string" },
+            "checkpoint": { "type": "string" },
+            "text_encoder": { "type": "string" },
+            "vae_model": { "type": "string" },
+            "lora_model": { "type": "string" },
+            "upscale_model": { "type": "string" },
+            "negative_prompt": { "type": "string" },
+            "source_image_path": { "type": "string" },
+            "source_audio_path": { "type": "string" },
+            "duration_seconds": { "type": "integer", "minimum": 1 },
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 },
+            "fps": { "type": "integer", "minimum": 1 },
+            "seed": { "type": "integer" },
+            "output_format": { "enum": ["mp4", "webm"] },
+            "camera_intensity": {
+              "enum": ["none", "subtle", "normal", "dynamic"]
+            },
+            "motion_intensity": { "enum": ["low", "medium", "high"] },
+            "identity_preservation": { "enum": ["standard", "strong"] }
+          },
+          "additionalProperties": false
+        },
+        "music": {
+          "type": "object",
+          "required": [
+            "project_id",
+            "model",
+            "style_prompt",
+            "lyrics",
+            "instrumental",
+            "duration_seconds",
+            "language",
+            "seed",
+            "quality_preset",
+            "candidate_count",
+            "output_format"
+          ],
+          "properties": {
+            "project_id": { "type": "string" },
+            "model": { "type": "string" },
+            "style_prompt": { "type": "string" },
+            "lyrics": { "type": "string" },
+            "instrumental": { "type": "boolean" },
+            "duration_seconds": { "type": "integer", "minimum": 1 },
+            "language": { "enum": ["ja", "en", "auto"] },
+            "seed": { "type": "integer" },
+            "quality_preset": { "enum": ["draft", "balanced", "high"] },
+            "candidate_count": { "type": "integer", "minimum": 1 },
+            "output_format": { "enum": ["wav", "mp3"] }
+          },
+          "additionalProperties": false
+        },
+        "model3d": {
+          "type": "object",
+          "required": [
+            "project_id",
+            "model",
+            "source_image_path",
+            "quality_preset",
+            "simplification",
+            "seed",
+            "output_format"
+          ],
+          "properties": {
+            "project_id": { "type": "string" },
+            "model": { "type": "string" },
+            "source_image_path": { "type": "string" },
+            "quality_preset": { "enum": ["draft", "standard", "high"] },
+            "simplification": {
+              "enum": ["none", "medium", "strong"]
+            },
+            "seed": { "type": "integer" },
+            "output_format": { "const": "glb" }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

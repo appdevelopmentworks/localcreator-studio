@@ -1,7 +1,7 @@
 # Scope and Roadmap
 
 > Status: Baseline specification  
-> Last verified: 2026-07-06  
+> Last verified: 2026-07-07  
 > Project: LocalCreator Studio
 
 ## MVP / Phase 1
@@ -15,7 +15,7 @@
 - FLUX.2 Dev T2I and reference workflow
 - FLUX.2 Klein optional preview workflows
 - Faithful image upscale
-- LTX-2.3 T2V, I2V, IA2V
+- LTX-2.3 official two-stage audiovisual T2V, I2V, and IA2V paths
 - ACE-Step 1.5 basic song generation
 - Hunyuan3D geometry-only GLB generation and preview
 - OpenRouter and Groq Prompt Enhancer
@@ -23,7 +23,7 @@
 
 ## Phase 2
 
-- Generative upscale
+- Generative upscale, with Z-Image generative upscale defaulting to `z_image_turbo_bf16` for portrait/person-image use cases
 - FLUX.2 advanced multi-reference editing
 - ACE-Step cover/repaint/reference-audio features
 - Hunyuan3D PBR texture pipeline

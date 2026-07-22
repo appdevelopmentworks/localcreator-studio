@@ -13,11 +13,14 @@ tauri-build = { version = "2.3.1", features = [] }
 
 [dependencies]
 localcreator-orchestrator = { path = "../../../crates/orchestrator" }
+base64.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
-tauri = { version = "2.6.2", features = [] }
+shine-rs.workspace = true
+tauri = { version = "2.6.2", features = ["protocol-asset"] }
 tauri-plugin-opener = "2.4.0"
+tauri-plugin-dialog = "2.6.0"
 thiserror.workspace = true
 tokio.workspace = true
 tracing.workspace = true

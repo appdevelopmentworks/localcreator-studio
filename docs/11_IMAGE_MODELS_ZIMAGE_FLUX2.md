@@ -1,7 +1,7 @@
 # Image Models: Z-Image and FLUX.2
 
 > Status: Baseline specification  
-> Last verified: 2026-07-06  
+> Last verified: 2026-07-21  
 > Project: LocalCreator Studio
 
 ## Z-Image
@@ -42,4 +42,4 @@ Model cards show installed status, expected VRAM class, workflow version, licens
 
 ## Implementation note
 
-LocalCreator now includes a standard Existing ComfyUI checkpoint text-to-image smoke path so users can verify real image generation before the dedicated Z-Image/FLUX workflow packs land. This smoke path uses ComfyUI core nodes (`CheckpointLoaderSimple`, `CLIPTextEncode`, `EmptyLatentImage`, `KSampler`, `VAEDecode`, `SaveImage`) and any compatible checkpoint reported by `/object_info`. It is not a replacement for the Z-Image or FLUX.2 plugin workflows, which still need verified API templates, model-specific validation, and prompt profiles.
+LocalCreator's normal Existing-ComfyUI Image flow composes the supplied OnePass v2 Z-Image Base and Turbo path into one API-format graph. It generates the Base image, normalizes it to 1MP with Lanczos, applies a compatible x4 image-upscale model, reduces the result by 0.5 with Lanczos, VAE-encodes it with the selected VAE, and performs a separate Z-Image Turbo refinement. The Turbo stage uses the selected Turbo UNET plus a separately loaded encoder/VAE path, fixed positive conditioning `masterpiece, 4k`, empty negative conditioning, five steps, CFG 1, `dpmpp_2m_sde`, `beta`, and denoise 0.35. The final `PreviewImage` is temporary transport data: LocalCreator immediately copies it to the selected project's `outputs/images/`, catalogs the project copy, and exposes a Downloads action from Image and Gallery. Users do not need a separate post-process operation. A standard checkpoint route remains as a compatibility-only backend path until it receives its own validated integrated profile. FLUX.2 workflows, richer model-specific validation, prompt profiles, and reference inputs remain future work.

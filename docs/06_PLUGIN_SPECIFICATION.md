@@ -45,4 +45,4 @@ See `schemas/plugin-manifest.schema.json` and `templates/plugin.yaml`.
 
 ## Foundation implementation note
 
-The Phase 0/1 foundation loader accepts JSON or YAML manifests, validates `schemas/plugin-manifest.schema.json`, enforces semantic versions, category values, duplicate ID isolation, and displays invalid manifests separately from valid plugins. Built-in manifests are stubs only and do not submit generation jobs in this slice.
+The Phase 0/1 foundation loader accepts JSON or YAML manifests, validates `schemas/plugin-manifest.schema.json`, enforces semantic versions, category values, duplicate ID isolation, and displays invalid manifests separately from valid plugins. The ACE-Step 1.5 and Hunyuan3D 2.1 built-in manifests declare `comfy_workflow` dependency profiles with explicit ComfyUI node and checkpoint requirements; other built-in manifests may remain stubs until their adapters are connected.

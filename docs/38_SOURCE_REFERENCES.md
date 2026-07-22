@@ -1,10 +1,14 @@
 # Primary Source References
 
 > Status: Baseline specification  
-> Last verified: 2026-07-06  
+> Last verified: 2026-07-21  
 > Project: LocalCreator Studio
 
-All items were checked on 2026-07-06. Re-check before implementation or release because APIs, model files, licenses, and supported model IDs can change.
+The implementation also uses the user-supplied official ComfyUI workflow artifacts `【T2V】ltx2_3_t2v公式.json`, `【I2V】ltx2_3_i2v公式.json`, and `【IA2V】ltx2_3_ia2v公式.json` as concrete API-graph compatibility references.
+
+The user-supplied `zimage_OnePass_v2.json` is the behavioral reference for the integrated Z-Image Base/upscale/Turbo graph and sampler settings.
+
+All items were checked by 2026-07-21. Re-check before implementation or release because APIs, model files, licenses, and supported model IDs can change.
 
 ## ComfyUI
 
@@ -25,6 +29,7 @@ All items were checked on 2026-07-06. Re-check before implementation or release 
 - Open source overview: https://docs.ltx.video/open-source-model/getting-started/overview
 - T2V guide: https://docs.ltx.video/open-source-model/usage-guides/text-to-video
 - I2V guide: https://docs.ltx.video/open-source-model/usage-guides/image-to-video
+- ComfyUI LTX 2.3 examples: https://docs.comfy.org/tutorials/video/ltx/ltx-2-3
 - ComfyUI nodes: https://github.com/Lightricks/ComfyUI-LTXVideo
 
 ## Prompt providers
