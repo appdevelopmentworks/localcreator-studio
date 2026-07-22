@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tauri dev",
     "dev:vite": "vite --host 127.0.0.1",
+    "build": "tauri build",
     "build-ui": "vite build",
     "tauri": "tauri",
     "typecheck": "tsc --noEmit",

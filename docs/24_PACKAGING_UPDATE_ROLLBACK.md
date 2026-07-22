@@ -8,7 +8,7 @@
 
 Tauri desktop installer for Windows 11. App binaries, managed engines, plugins, workflows, and models are separately versioned artifacts.
 
-The current Tauri configuration builds three Windows x64 artifacts with `npm run tauri -- build`:
+The current Tauri configuration builds three Windows x64 artifacts with `npm run build` from the repository root. Use `npm run build:ui` only when validating the React/Vite renderer without packaging the desktop application. The lower-level `npm run tauri -- build` command remains available for compatibility.
 
 - standalone application EXE under `target/release/`
 - NSIS per-user setup EXE under `target/release/bundle/nsis/`

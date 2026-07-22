@@ -152,8 +152,10 @@ npm ci
 npm run typecheck
 npm run lint
 npm test
-npm run tauri -- build
+npm run build
 ```
+
+`npm run build` はTauri実行体、NSISセットアップEXE、WiX MSIを生成します。React/Viteの画面だけをビルドする場合は `npm run build:ui` を使用します。
 
 成果物:
 

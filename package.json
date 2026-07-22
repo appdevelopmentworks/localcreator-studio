@@ -10,6 +10,8 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace @localcreator/desktop",
+    "build": "npm run build --workspace @localcreator/desktop",
+    "build:ui": "npm run build-ui --workspace @localcreator/desktop",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "format:check": "prettier --check .",
